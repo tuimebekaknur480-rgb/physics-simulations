@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Джоуль–Ленц заңы — интерактивті зертхана</title>
+<style>
+:root{--bg:#0b1220;--panel:#121c2e;--panel2:#17233a;--line:#26344d;--text:#eaf2ff;--muted:#9fb0c7;--accent:#37b6ff;--accent2:#7c5cff;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 10% 10%,rgba(55,182,255,.16),transparent 35%),radial-gradient(circle at 90% 20%,rgba(124,92,255,.16),transparent 35%),radial-gradient(circle at 50% 100%,rgba(34,197,94,.10),transparent 40%),var(--bg);padding:20px}
+.container{max-width:1280px;margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(120deg,rgba(18,28,46,.95),rgba(23,35,58,.9));border:1px solid var(--line);border-radius:20px;padding:18px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35);margin-bottom:18px}
+.brand h1{font-size:clamp(20px,3vw,30px);background:linear-gradient(90deg,#37b6ff,#7c5cff,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{color:var(--muted);margin-top:5px}
+.law{background:rgba(55,182,255,.12);border:1px solid rgba(55,182,255,.35);color:#dff3ff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:18px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}
+.card{background:linear-gradient(180deg,rgba(18,28,46,.96),rgba(13,20,34,.96));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 16px 45px rgba(0,0,0,.28)}
+.card h2{display:flex;align-items:center;gap:8px;font-size:17px;color:#cfe6ff;margin-bottom:14px}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(55,182,255,.10),transparent 55%),#0a1120;border:1px solid #223049}
+svg{width:100%;height:auto;display:block}
+.glass{position:absolute;left:14px;bottom:12px;background:rgba(10,17,32,.72);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);padding:9px 13px;border-radius:12px;font-size:13px;color:var(--muted)}
+.controls{display:grid;gap:16px}
+.control{background:var(--panel2);border:1px solid var(--line);padding:13px;border-radius:14px}
+.control label{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:10px}
+.badge{background:rgba(55,182,255,.14);color:#9fdcff;border:1px solid rgba(55,182,255,.3);padding:3px 9px;border-radius:999px;font-size:13px}
+input[type=range]{width:100%;height:8px;appearance:none;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));outline:none}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--accent);box-shadow:0 0 0 5px rgba(55,182,255,.15);cursor:pointer;transition:.15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}
+button{border:none;border-radius:13px;padding:13px 10px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;transition:.15s}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.1)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+#startBtn{background:linear-gradient(135deg,#16a34a,#22c55e)}
+#stopBtn{background:linear-gradient(135deg,#dc2626,#ef4444)}
+#resetBtn{background:linear-gradient(135deg,#475569,#64748b)}
+#saveBtn{background:linear-gradient(135deg,#2563eb,#37b6ff)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}
+.metric{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:11px}
+.metric span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.metric strong{font-size:21px}
+.formula{margin-top:14px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.35);color:#ffe9b8;padding:12px;border-radius:14px;font-weight:700}
+.note{margin-top:10px;font-size:12.5px;color:#f7c66b}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+th{background:rgba(55,182,255,.10);color:#bfe4ff}
+tbody tr:hover{background:rgba(255,255,255,.04)}
+.chart-card{grid-column:1/-1}
+canvas{width:100%;height:320px;border-radius:14px;background:#0a1120;border:1px solid var(--line)}
+.tip{margin-top:12px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);color:#c8f7d8;padding:11px;border-radius:14px;font-size:14px}
+@keyframes pulseGlow{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.8;transform:scale(1.07)}}
+@keyframes floatUp{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-48px);opacity:0}}
+@keyframes sparkMove{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@keyframes wireFlow{to{stroke-dashoffset:-80}}
+.wire-flow{stroke-dasharray:14 18;animation:wireFlow 1s linear infinite}
+.heat-wave{animation:floatUp 1.4s ease-out infinite}
+.spark{animation:sparkMove .9s ease-out forwards}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.topbar{flex-direction:column;text-align:center}.metrics{grid-template-columns:1fr}.buttons{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="topbar">
+<div class="brand"><h1>⚡ Джоуль–Ленц заңын зерттеу</h1><p>8-сынып физикасы • Электр тогы өткізгіште жылу бөледі</p></div>
+<div class="law">Q = I² · R · t</div>
+</div>
+<div class="grid">
+<div class="card">
+<h2>🔌 Тәжірибе схемасы</h2>
+<div class="stage">
+<svg viewBox="0 0 640 360">
+<defs>
+<linearGradient id="batteryGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#37b6ff"/><stop offset="100%" stop-color="#7c5cff"/></linearGradient>
+<radialGradient id="heatGlow"><stop offset="0%" stop-color="#ff7043" stop-opacity=".75"/><stop offset="100%" stop-color="#ff7043" stop-opacity="0"/></radialGradient>
+<filter id="softGlow"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="640" height="360" fill="#0a1120"/>
+<rect x="55" y="130" width="95" height="95" rx="18" fill="url(#batteryGrad)" opacity=".95"/>
+<rect x="150" y="158" width="22" height="38" rx="5" fill="#7c5cff"/>
+<text x="102" y="185" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Ток көзі</text>
+<path d="M172 177 H245" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+<path d="M455 177 H565 V250 H102 V225" stroke="#334155" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M172 177 H245" stroke="#37b6ff" stroke-width="4" fill="none" class="wire-flow"/>
+<path d="M455 177 H565 V250 H102 V225" stroke="#37b6ff" stroke-width="4" fill="none" class="wire-flow"/>
+<ellipse id="heatGlow" cx="350" cy="177" rx="150" ry="80" fill="url(#heatGlow)" opacity="0"/>
+<rect id="conductor" x="245" y="145" width="210" height="65" rx="16" fill="#3b82f6" stroke="#93c5fd" stroke-width="3"/>
+<text x="350" y="130" text-anchor="middle" fill="#bfe4ff" font-size="15" font-weight="700">Металл өткізгіш</text>
+<g id="electrons"></g>
+<g id="sparks"></g>
+<g id="heatWaves"></g>
+<text id="statusText" x="320" y="320" text-anchor="middle" fill="#9fb0c7" font-size="15">Ток өшірулі. Тәжірибені бастаңыз.</text>
+</svg>
+<div class="glass">⚠️ Өткізгіштің түсі — нақты температура емес, <b>қызудың шартты визуализациясы</b>.</div>
+</div>
+<div class="metrics">
+<div class="metric"><span>Ток күші</span><strong><span id="currentOut">0.0</span> А</strong></div>
+<div class="metric"><span>Кедергі</span><strong><span id="resistanceOut">1</span> Ом</strong></div>
+<div class="metric"><span>Өткен уақыт</span><strong><span id="timeOut">0</span> с</strong></div>
+<div class="metric"><span>Бөлінген жылу</span><strong><span id="heatOut">0.0</span> Дж</strong></div>
+</div>
+<div class="formula">Q = <span id="calculation">0.0² × 1 × 0 = 0.0</span> Дж</div>
+<div class="note">Ток күші артқанда өткізгіш қызады: түсі көктен қызылға ауысады, жарық пен жылу толқындары күшейеді.</div>
+</div>
+<div class="card">
+<h2>🎛 Басқару тақтасы</h2>
+<div class="controls">
+<div class="control"><label>Ток күші, I <span class="badge"><span id="currentVal">0.0</span> А</span></label><input type="range" id="current" min="0" max="10" step="0.1" value="0"></div>
+<div class="control"><label>Кедергі, R <span class="badge"><span id="resistanceVal">1</span> Ом</span></label><input type="range" id="resistance" min="1" max="20" step="1" value="1"></div>
+<div class="control"><label>Тәжірибе уақыты, t <span class="badge"><span id="timeVal">30</span> с</span></label><input type="range" id="timeLimit" min="0" max="120" step="1" value="30"></div>
+</div>
+<div class="buttons">
+<button id="startBtn">▶ Бастау</button>
+<button id="stopBtn" disabled>⏸ Тоқтату</button>
+<button id="resetBtn">🔄 Бастапқы күй</button>
+<button id="saveBtn">📋 Өлшеуді қосу</button>
+</div>
+<div class="tip"><b>Тексеру тапсырмасы:</b> Кедергі мен уақытты өзгертпей ток күшін 2 А-ден 4 А-ге дейін арттыр. Бірдей R және t кезінде Q мәні <b>4 есе</b> артады, себебі Q ∼ I².</div>
+<h2 style="margin-top:18px;">📊 Өлшеу нәтижелері</h2>
+<table><thead><tr><th>№</th><th>I, А</th><th>R, Ом</th><th>t, с</th><th>Q, Дж</th></tr></thead><tbody id="tableBody"><tr><td colspan="5">Әзірше өлшеу жоқ</td></tr></tbody></table>
+</div>
+<div class="card chart-card"><h2>📈 Жылу мөлшерінің уақытқа тәуелділігі</h2><canvas id="chart" width="1200" height="320"></canvas></div>
+</div>
+</div>
+<script>
+const currentInput=document.getElementById("current"),resistanceInput=document.getElementById("resistance"),timeLimitInput=document.getElementById("timeLimit");
+const currentVal=document.getElementById("currentVal"),resistanceVal=document.getElementById("resistanceVal"),timeVal=document.getElementById("timeVal");
+const currentOut=document.getElementById("currentOut"),resistanceOut=document.getElementById("resistanceOut"),timeOut=document.getElementById("timeOut"),heatOut=document.getElementById("heatOut"),calculation=document.getElementById("calculation");
+const conductor=document.getElementById("conductor"),electrons=document.getElementById("electrons"),sparks=document.getElementById("sparks"),heatWaves=document.getElementById("heatWaves"),heatGlow=document.getElementById("heatGlow"),statusText=document.getElementById("statusText");
+const startBtn=document.getElementById("startBtn"),stopBtn=document.getElementById("stopBtn"),resetBtn=document.getElementById("resetBtn"),saveBtn=document.getElementById("saveBtn");
+const tableBody=document.getElementById("tableBody"),chart=document.getElementById("chart"),ctx=chart.getContext("2d");
+let running=false,elapsed=0,lastTime=null,animationId=null,measurementCount=0,heatHistory=[];
+function getValues(){return{I:parseFloat(currentInput.value),R:parseFloat(resistanceInput.value),tLimit:parseFloat(timeLimitInput.value)}}
+function heat(I,R,t){return I*I*R*t}
+function heatLevel(I,t){return Math.min(1,(I/10)*Math.min(1,t/18))}
+function updateReadouts(){const{I,R,tLimit}=getValues();const Q=heat(I,R,elapsed);currentVal.textContent=I.toFixed(1);resistanceVal.textContent=R;timeVal.textContent=tLimit;currentOut.textContent=I.toFixed(1);resistanceOut.textContent=R;timeOut.textContent=elapsed.toFixed(0);heatOut.textContent=Q.toFixed(1);calculation.textContent=`${I.toFixed(1)}² × ${R} × ${elapsed.toFixed(0)} = ${Q.toFixed(1)}`;const level=heatLevel(I,elapsed);if(I===0){statusText.textContent="Ток өшірулі. Жылу бөлінбейді."}else if(!running){statusText.textContent="Тәжірибе тоқтатылды."}else if(elapsed>=tLimit){statusText.textContent="Тәжірибе аяқталды."}else{statusText.textContent=`Ток өтуде: ${I.toFixed(1)} А • Қызу деңгейі: ${(level*100).toFixed(0)}%`}updateConductor(I,elapsed);updateGlow(level);updateElectrons(I);updateHeatWaves(level);updateSparks(level);drawChart()}
+function updateConductor(I,t){const level=heatLevel(I,t);const cold=[59,130,246],warm=[239,68,68];const r=Math.round(cold[0]+(warm[0]-cold[0])*level),g=Math.round(cold[1]+(warm[1]-cold[1])*level),b=Math.round(cold[2]+(warm[2]-cold[2])*level);conductor.setAttribute("fill",`rgb(${r}, ${g}, ${b})`);conductor.style.filter=`drop-shadow(0 0 ${4+level*22}px rgba(255,90,50,${level*.9}))`}
+function updateGlow(level){heatGlow.setAttribute("opacity",level*.85);heatGlow.setAttribute("rx",110+level*70);heatGlow.setAttribute("ry",55+level*45);heatGlow.style.animation=level>.05?"pulseGlow 1.6s ease-in-out infinite":"none"}
+function createElectrons(){electrons.innerHTML="";for(let i=0;i<12;i++){const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r",4+Math.random()*2);c.setAttribute("fill","#e0f2fe");c.setAttribute("cy",155+Math.random()*45);c.dataset.offset=Math.random()*200;electrons.appendChild(c)}}
+function updateElectrons(I){const circles=electrons.children,speed=I*.55,time=performance.now()/1000;for(const c of circles){const offset=Number(c.dataset.offset),x=252+((time*speed*40+offset)%196);c.setAttribute("cx",x);c.style.opacity=I>0?.95:0}}
+function updateHeatWaves(level){heatWaves.innerHTML="";if(level<=.03)return;const count=Math.round(3+level*9);for(let i=0;i<count;i++){const path=document.createElementNS("http://www.w3.org/2000/svg","path");const x=260+i*(180/count),y=140-Math.random()*12;path.setAttribute("d",`M${x} ${y} q 7 -14 14 0 q 7 14 14 0`);path.setAttribute("stroke",level>.65?"#fbbf24":"#fb7185");path.setAttribute("stroke-width",2+level*2);path.setAttribute("fill","none");path.setAttribute("class","heat-wave");path.style.animationDelay=`${Math.random()*1.2}s`;heatWaves.appendChild(path)}}
+function updateSparks(level){if(level<=.25||Math.random()>level*.35)return;const spark=document.createElementNS("http://www.w3.org/2000/svg","circle");const x=250+Math.random()*200,y=145+Math.random()*65;spark.setAttribute("cx",x);spark.setAttribute("cy",y);spark.setAttribute("r",2+Math.random()*3);spark.setAttribute("fill",Math.random()>.5?"#fde047":"#fb923c");spark.setAttribute("class","spark");spark.style.setProperty("--dx",`${(Math.random()-.5)*60}px`);spark.style.setProperty("--dy",`${-25-Math.random()*45}px`);sparks.appendChild(spark);setTimeout(()=>spark.remove(),950)}
+function startExperiment(){const{I,tLimit}=getValues();if(I===0){alert("Тәжірибені бастау үшін ток күшін 0 А-ден үлкен мәнге қойыңыз.");return}if(elapsed>=tLimit){elapsed=0;heatHistory=[]}running=true;lastTime=null;startBtn.disabled=true;stopBtn.disabled=false;animationId=requestAnimationFrame(loop)}
+function loop(timestamp){if(!running)return;const{I,R,tLimit}=getValues();if(lastTime===null)lastTime=timestamp;const dt=(timestamp-lastTime)/1000;lastTime=timestamp;elapsed=Math.min(tLimit,elapsed+dt);const Q=heat(I,R,elapsed);heatHistory.push({t:elapsed,Q});updateReadouts();if(elapsed>=tLimit){stopExperiment();return}animationId=requestAnimationFrame(loop)}
+function stopExperiment(){running=false;cancelAnimationFrame(animationId);startBtn.disabled=false;stopBtn.disabled=true;updateReadouts()}
+function resetExperiment(){stopExperiment();elapsed=0;heatHistory=[];currentInput.value=0;resistanceInput.value=1;timeLimitInput.value=30;updateReadouts()}
+function saveMeasurement(){const{I,R}=getValues();if(elapsed<=0){alert("Алдымен тәжірибені бастап, уақыт өткізіңіз.");return}const Q=heat(I,R,elapsed);measurementCount++;if(measurementCount===1)tableBody.innerHTML="";const row=document.createElement("tr");row.innerHTML=`<td>${measurementCount}</td><td>${I.toFixed(1)}</td><td>${R}</td><td>${elapsed.toFixed(0)}</td><td>${Q.toFixed(1)}</td>`;tableBody.appendChild(row)}
+function drawChart(){const W=chart.width,H=chart.height,pad=55;ctx.clearRect(0,0,W,H);ctx.fillStyle="#0a1120";ctx.fillRect(0,0,W,H);ctx.strokeStyle="#223049";ctx.lineWidth=1;for(let i=0;i<=6;i++){const y=pad+(H-pad*2)*i/6;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke()}ctx.fillStyle="#9fb0c7";ctx.font="16px Arial";ctx.fillText("Q, Дж",12,28);ctx.fillText("t, с",W-55,H-15);if(heatHistory.length<2){ctx.fillStyle="#64748b";ctx.font="18px Arial";ctx.fillText("Тәжірибені бастаңыз — Q = I²Rt графигі пайда болады",300,165);return}const maxT=Math.max(...heatHistory.map(p=>p.t),1),maxQ=Math.max(...heatHistory.map(p=>p.Q),1);const gradient=ctx.createLinearGradient(pad,0,W-pad,0);gradient.addColorStop(0,"#37b6ff");gradient.addColorStop(.55,"#7c5cff");gradient.addColorStop(1,"#ef4444");ctx.strokeStyle=gradient;ctx.lineWidth=5;ctx.shadowColor="rgba(239,68,68,.55)";ctx.shadowBlur=16;ctx.beginPath();heatHistory.forEach((p,i)=>{const x=pad+(p.t/maxT)*(W-pad*2),y=H-pad-(p.Q/maxQ)*(H-pad*2);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle="#eaf2ff";ctx.font="15px Arial";ctx.fillText(`Максималды Q: ${maxQ.toFixed(1)} Дж`,pad+12,35)}
+currentInput.addEventListener("input",updateReadouts);resistanceInput.addEventListener("input",updateReadouts);timeLimitInput.addEventListener("input",updateReadouts);
+startBtn.addEventListener("click",startExperiment);stopBtn.addEventListener("click",stopExperiment);resetBtn.addEventListener("click",resetExperiment);saveBtn.addEventListener("click",saveMeasurement);
+createElectrons();updateReadouts();
+</script>
+</body>
+</html>
